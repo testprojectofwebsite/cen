@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Transfer Form UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1d2a;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --brand:#16a34a;
+      --accent:#0ea5e9;
+      --chip:#eaf7ef;
+      --stroke:#e5e7eb;
+      --danger:#ef4444;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100svh;height:auto;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;}
+    body{
+      background:linear-gradient(180deg,#052338, #0b1d2a 35%, #0b1d2a);
+      color:var(--text);
+      padding:clamp(12px,2vw,24px);
+      padding-top:calc(env(safe-area-inset-top) + clamp(12px,2vw,24px));
+      padding-bottom:calc(env(safe-area-inset-bottom) + clamp(12px,2vw,24px));
+    }
+
+    .container{max-width:1600px;margin:0 auto;}
+
+    .phone{
+      width:min(100%, 600px);
+      max-width:600px; /* grows a bit on desktops */
+      background:var(--card);
+      border-radius:20px;
+      box-shadow:0 8px 30px rgba(0,0,0,.35);
+      overflow:hidden; /* required for rounded corners */
+      display:flex;flex-direction:column;
+      margin-inline:auto;
+    }
+
+    .statusbar{height:8px;background:linear-gradient(90deg,#0ea5e9,#22c55e);opacity:.25}
+
+    /* NAVBAR (App Bar) */
+    .appbar{
+      position:sticky; top:0; z-index:5; /* always visible while scrolling */
+      background:linear-gradient(180deg,#0ea5e9,#22c55e);
+      color:#fff;
+      padding:clamp(10px,1.5vw,16px) clamp(12px,2vw,18px);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:8px; flex-wrap:wrap;
+      padding-top:calc(env(safe-area-inset-top) + clamp(10px,1.5vw,16px));
+      border-bottom:1px solid rgba(255,255,255,.25);
+    }
+    .title{font-weight:700;font-size:clamp(1rem,1.2vw,1.15rem)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .btn{
+      appearance:none;border:0;cursor:pointer;
+      padding:clamp(6px,1vw,10px) clamp(10px,1.2vw,14px);
+      border-radius:12px;font-weight:600;
+      background:#fff;color:#0d1321;box-shadow:var(--shadow);
+      font-size:.9rem;transition:transform .15s ease, opacity .15s ease;
+    }
+    .btn:hover{opacity:.95;transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.primary{background:var(--brand);color:#fff;box-shadow:none}
+    .btn.ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)}
+
+    .content{flex:1;padding:clamp(12px,2vw,18px);background:linear-gradient(#f8fafc,#fff)}
+
+    .account{
+      background:#f0fdf4;border:1px solid #bbf7d0;color:#064e3b;
+      border-radius:14px;padding:12px;display:grid;gap:6px;box-shadow:var(--shadow);
+      margin-bottom:14px;
+    }
+    .account .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .badge{font-size:12px;padding:2px 6px;border-radius:999px;background:#d1fae5;border:1px solid #a7f3d0}
+    .eye{opacity:.7}
+    .account .name{font-weight:700;font-size:.95rem}
+    .account .no{font-feature-settings:"tnum" on;letter-spacing:.5px;word-break:break-all;font-size:.9rem}
+
+    .field{display:grid;gap:6px;margin:12px 0}
+    .label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .control{display:flex;align-items:center;gap:8px;border:1px solid var(--stroke);background:#fff;border-radius:12px;padding:10px 12px;width:100%}
+    .control input, .control select, .control textarea{width:100%;border:0;outline:0;background:transparent;font:inherit;color:var(--text);font-size:.95rem}
+    .control textarea{resize:vertical;min-height:60px}
+
+    .amount-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .chip{background:var(--chip);border:1px solid #bfe6cb;color:#166534;padding:6px 12px;border-radius:999px;font-weight:600;cursor:pointer;user-select:none;font-size:.9rem;transition:.2s}
+    .chip:hover{background:#d1fae5}
+
+    .hint{display:flex;align-items:center;gap:6px;color:#64748b;font-size:.8rem;margin-top:6px;flex-wrap:wrap}
+    .hint .dot{width:6px;height:6px;background:#10b981;border-radius:999px}
+
+    .footer{background:#f8fafc;border-top:1px solid var(--stroke);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .brandpill{display:flex;align-items:center;gap:6px;background:#111827;color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:.9rem}
+    .brandpill small{opacity:.85;font-weight:600}
+    .other{font-weight:600;color:#0ea5e9;font-size:.9rem}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:.2s;flex-direction:column;z-index:10;padding:10px}
+    .modal.active{visibility:visible;opacity:1}
+    .modal .box{background:#fff;padding:20px;border-radius:14px;max-width:400px;width:90%;text-align:center;box-shadow:var(--shadow)}
+    .modal .box h2{color:var(--danger);margin:0 0 10px;font-size:1.2rem}
+    .modal .box button{margin-top:12px;padding:8px 16px;border:0;border-radius:12px;background:var(--danger);color:#fff;cursor:pointer;font-weight:600;font-size:.9rem}
+
+    /* Loader */
+    .loader{border:4px solid #f3f3f3;border-top:4px solid var(--accent);border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin-bottom:12px}
+    @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+    /* Small devices */
+    @media (max-width:480px){
+      .appbar{flex-direction:column;align-items:flex-start}
+      .actions{width:100%;display:flex;justify-content:space-between}
+      .btn{flex:1}
+    }
+
+    /* Larger screens */
+    @media (min-width:1200px){.phone{max-width:520px}}
+    @media (min-width:1500px){.phone{max-width:640px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="phone">
+      <div class="statusbar"></div>
+
+      <!-- NAVBAR -->
+      <header class="appbar" role="banner">
+        <span class="title">Transfer</span>
+        <div class="actions" role="group">
+          <button class="btn ghost" type="button">Cancel</button>
+          <button class="btn primary" type="button">Proceed</button>
+        </div>
+      </header>
+
+      <main class="content" role="main">
+        <section class="account" aria-labelledby="acct">
+          <div class="row">
+            <span id="acct" class="name">CITIZENS SAMRUDDHI BAGHAT</span>
+            <span class="badge">Primary</span>
+          </div>
+          <div class="row">
+            <div class="no">1510 1000 0080 2045</div>
+            <div class="eye" aria-hidden>👁️</div>
+          </div>
+          <div class="row">
+            <div class="no">NPR <strong>2,76,000</strong></div>
+          </div>
+        </section>
+
+        <label class="field">
+          <span class="label">Receiver's Mobile Number</span>
+          <div class="control">
+            <span aria-hidden>📱</span>
+            <input type="tel" inputmode="numeric" placeholder="98XXXXXXXX" aria-label="Receiver mobile number" />
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="label">Receiver's Bank</span>
+          <div class="control">
+            <select aria-label="Receiver bank">
+              <option value="" selected disabled>— Select Receiver's Bank —</option>
+              <option>Kumari Bank</option>
+              <option>NIC Asia</option>
+              <option>Citizen Bank</option>
+              <option>Nabil Bank</option>
+            </select>
+          </div>
+        </label>
+
+        <div class="field">
+          <span class="label">Amount</span>
+          <div class="amount-row">
+            <div class="control">
+              <span aria-hidden>📟</span>
+              <input id="amount" type="number" min="0" step="1" placeholder="0.00" aria-label="Amount" />
+            </div>
+            <div class="control" style="justify-content:center;width:max-content; padding:8px 10px" aria-hidden>💡</div>
+          </div>
+          <div class="chips" aria-label="Quick amounts">
+            <span class="chip" data-val="100">100</span>
+            <span class="chip" data-val="200">200</span>
+            <span class="chip" data-val="500">500</span>
+            <span class="chip" data-val="1000">1000</span>
+          </div>
+          <p class="hint"><span class="dot"></span> No transfer fee for UPI/IMPS under ₹1,000</p>
+        </div>
+
+        <label class="field">
+          <span class="label">Remarks</span>
+          <div class="control">
+            <textarea placeholder="Add a note for the receiver"></textarea>
+          </div>
+        </label>
+
+        <div style="text-align:center; margin-top:16px;">
+          <button id="paynow" class="btn primary" style="width:100%;padding:12px;font-size:1rem;">Pay Now</button>
+        </div>
+      </main>
+
+      <footer class="footer" role="contentinfo">
+        <div class="row">
+          <span class="brandpill">Pay <small>Direct</small></span>
+        </div>
+        <a class="other" href="#">Other Bank</a>
+      </footer>
+
+      <!-- Modal -->
+      <div class="modal" id="errorModal" aria-modal="true" role="dialog">
+        <div id="loaderBox" class="box" style="background:transparent;box-shadow:none">
+          <div class="loader"></div>
+          <p style="color:#fff;font-weight:600">Processing payment...</p>
+        </div>
+        <div id="errorBox" class="box" style="display:none;">
+          <h2>Account Blocked</h2>
+          <p>Your account is blocked. Please contact support.</p>
+          <button id="closeModal" class="btn" style="background:var(--danger);color:#fff">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Quick amount chips
+    const chips = document.querySelectorAll('.chip');
+    const amount = document.getElementById('amount');
+    chips.forEach(c => c.addEventListener('click', () => {
+      amount.value = c.dataset.val;
+    }));
+
+    // Modal behavior with 4s loader then error
+    const payBtn = document.getElementById('paynow');
+    const modal = document.getElementById('errorModal');
+    const closeModal = document.getElementById('closeModal');
+    const loaderBox = document.getElementById('loaderBox');
+    const errorBox = document.getElementById('errorBox');
+
+    payBtn.addEventListener('click', ()=>{
+      modal.classList.add('active');
+      loaderBox.style.display = 'block';
+      errorBox.style.display = 'none';
+      setTimeout(()=>{
+        loaderBox.style.display = 'none';
+        errorBox.style.display = 'block';
+      },4000);
+    });
+
+    closeModal.addEventListener('click', ()=>{
+      modal.classList.remove('active');
+    });
+  </script>
+</body>
+</html>

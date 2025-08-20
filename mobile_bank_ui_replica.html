@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bank App UI Replica</title>
+  <style>
+    :root {
+      --bg: #f6f9fc;
+      --teal: #0ea5a4;
+      --blue: #0077b6;
+      --muted: #6b7280;
+      --white: #fff;
+      --radius: 20px;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+    }
+    .phone {
+      width: 380px;
+      max-width: 96vw;
+      margin: 20px auto;
+      background: var(--white);
+      border-radius: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: var(--teal);
+      color: #fff;
+    }
+    .topbar .left, .topbar .right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .qr-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .card {
+      background: linear-gradient(160deg, var(--blue), #045a8d);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+    .card .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card .title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .card .subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .card .balance {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+    .card .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .card button {
+      flex: 1 1 48%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .card button:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .stats, .transactions {
+      margin: 16px;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      padding: 16px;
+    }
+
+    .bottom {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px;
+      background: #fff;
+      border-top: 1px solid #ddd;
+    }
+
+    .bottom .btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bottom .btn.active {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .tx {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .tx:last-child {
+      border-bottom: none;
+    }
+    .tx-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Overlay Error */
+    .overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      padding: 20px;
+    }
+    .overlay button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* History Modal */
+    .history-modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .history-box {
+      background: #fff;
+      padding: 20px;
+      width: 90%;
+      max-width: 340px;
+      border-radius: 16px;
+      max-height: 80%;
+      overflow-y: auto;
+    }
+
+    .history-box h3 {
+      margin-top: 0;
+      color: var(--blue);
+      text-align: center;
+    }
+
+    .history-box .tx {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    .history-box button {
+      margin-top: 12px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      width: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="left">
+        <div class="icon" onclick="showError()">☰</div>
+        <div>Home</div>
+      </div>
+      <div class="qr-btn" onclick="showError()">⌁</div>
+      <div class="right">
+        <div class="icon" onclick="showError()">🔔</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">LADDU KUMAR</div>
+          <div class="subtitle">Citizens • Savings</div>
+        </div>
+        <div class="subtitle">Good Morning</div>
+      </div>
+      <div class="balance">NPR 276000.00</div>
+      <div class="buttons">
+       
+        <button onclick="sendMoney()">Send</button>
+        <button onclick="payMoney()">Pay</button>
+
+         <button  <a href="1755572878452.pdf" onclick="downloadStatement()">Download Statement</button>
+        <button onclick="viewHistory()">View History</button>
+      </div>
+    </div>
+
+    <div class="stats" onclick="showError()">
+      <h4>Transaction Summary of Last 7 Days</h4>
+      <div class="chart">
+        <svg viewBox="0 0 300 100" width="100%" height="100%">
+          <path d="M0 70 Q60 20,120 40 T240 30 T300 80" stroke="var(--teal)" stroke-width="3" fill="none"/>
+          <path d="M0 70 Q60 20,120 40 T240 30 T300 80 V100 H0 Z" fill="rgba(14,165,164,0.1)"/>
+        </svg>
+      </div>
+      <div class="summary">
+        <div>Opening: <span>NPR 276000.00</span></div>
+        <div>Closing: <span>NPR 276000.00</span></div>
+      </div>
+    </div>
+
+    <div class="transactions" onclick="showError()">
+      <div class="tx">
+        <div>
+          <div>SAMARKUSHiT BACHAT KHA TA</div>
+          <div class="tx-sub">15/08 • Transfer</div>
+        </div>
+        <div class="tx-right">
+          <div>NPR 276000.00</div>
+          <div class="tx-sub">ID: 15101000000802045</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="btn active" onclick="showError()">🏠<div>Home</div></div>
+      <div class="btn" onclick="showError()">🔍<div>Search</div></div>
+      <div class="btn" onclick="showError()">☰<div>More</div></div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="errorOverlay">
+      ⚠️ Frozen Account<br><br/>
+      Citizens Bank can freeze your account if suspicious activity is detected.<br>
+      Contact Helpline
+      <button onclick="closeError()">Close</button>
+    </div>
+
+    <!-- History Popup Modal -->
+    <div class="history-modal" id="historyModal">
+      <div class="history-box">
+        <h3>Transaction History</h3>
+        <div class="tx">MB/9075076019/PRUNN — <strong>NPR -49,010</strong></div>
+        <div class="tx">Deposited by Krishna — <strong>NPR +2,560</strong></div>
+        <div class="tx">IME Transfer — <strong>NPR +3,200</strong></div>
+        <div class="tx">Top-up NTC — <strong>NPR -150</strong></div>
+        <div class="tx">Salary Deposit — <strong>NPR +25,000</strong></div>
+        <div class="tx">Wallet Withdrawal — <strong>NPR -1,000</strong></div>
+        <div class="tx">Fund Transfer — <strong>NPR -4,600</strong></div>
+        <div class="tx">Cashback — <strong>NPR +250</strong></div>
+        <div class="tx">Sent to Friend — <strong>NPR -2,000</strong></div>
+        <button onclick="closeHistory()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showError() {
+      document.getElementById("errorOverlay").style.display = "flex";
+    }
+    function closeError() {
+      document.getElementById("errorOverlay").style.display = "none";
+    }
+
+    function viewHistory() {
+      document.getElementById("historyModal").style.display = "flex";
+    }
+
+    function closeHistory() {
+      document.getElementById("historyModal").style.display = "none";
+    }
+
+    function downloadStatement() {
+      const element = document.createElement('a');
+      const content = "Transaction Statement:\n- MB/9075076019/PRUNN: NPR -49,010\n- Deposited by Krishna: NPR +2,560\n- IME Transfer: NPR +3,200\n- Top-up NTC: NPR -150\n- Salary Deposit: NPR +25,000\n- Wallet Withdrawal: NPR -1,000\n- Fund Transfer: NPR -4,600\n- Cashback: NPR +250\n- Sent to Friend: NPR -2,000";
+      const file = new Blob([content], { type: 'text/plain' });
+      element.href = URL.createObjectURL(file);
+      element.download = "2.pdf";
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+
+    function sendMoney() {
+      // Open file.html in a new tab when Send is clicked
+       setTimeout(function(){
+        window.location.href = "file.html"; // change this
+      }, 1000);
+    }
+
+    function payMoney() {
+      alert("Pay Money feature is currently not available.");
+    }
+  </script>
+</body>
+</html>
